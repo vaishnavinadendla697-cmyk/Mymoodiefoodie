@@ -76,10 +76,13 @@ a.btn{display:block;text-align:center;text-decoration:none}
 textarea{width:100%;padding:14px;border-radius:16px;border:1.5px solid var(--line);background:#fff;color:var(--ink);font:inherit;margin-bottom:10px;resize:vertical}
 .rp{background:var(--chip);border-radius:12px;padding:10px;margin-top:8px}.qr{display:inline-block;background:#fff;padding:10px;border-radius:14px;border:1px solid var(--line)}.qr img,.qr canvas{display:block}
 
-.otp{letter-spacing:.45em;text-align:center;font-size:26px;font-weight:800;padding-left:calc(14px + .45em)}
 .rm{display:flex;gap:8px;align-items:center;font-size:14px;font-weight:700;margin:0 0 12px;color:var(--mute)}.rm input{width:18px;height:18px;margin:0;accent-color:var(--grape)}
 .snd{font-size:16px;line-height:1;margin-left:8px;padding:2px 4px}.cooking .snd{margin:0}
 .btn:disabled{opacity:.6;cursor:wait}
+.sup{width:100%;padding:12px 14px;border:2px solid var(--line,#e6e0f5);border-radius:14px;font:inherit;background:#fff;margin:6px 0 10px}
+textarea.sup{min-height:110px;resize:vertical}
+.supnote{font-size:13px;font-weight:700;margin:8px 0 0;color:var(--mute)}
+.sheet a.sm{display:block;text-align:center;text-decoration:none}
 </style></head><body>
 <svg width="0" height="0" style="position:absolute"><defs>
 <linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E5383B"/><stop offset="1" stop-color="#FFB020"/></linearGradient>
@@ -114,9 +117,9 @@ if(dal&&i==0&&FORM[S.style][0].includes("Kh")||dal&&i==0&&/Indian|Hyder|Punjabi|
 return clean(`${S.style} ${(f[i]||f[2]).replace("{m}",m)}`)}
 const DISH={Healthy:"Light Bowl",Breakfast:"Morning Plate",Lunch:"Lunch Special",Snack:"Crispy Bites",Dinner:"Night Curry"};
 const SUG=["Onion","Tomato","Potato","Paneer","Rice","Egg","Chicken","Spinach","Capsicum","Curd"];
-let S={user:null,reg:false,by:"email",f:{nm:"",id:"",pw:"",otp:""},srv:null,otp:null,rem:true,busy:false,tab:"cook",prem:false,used:0,ing:[],mode:"Easy",types:[],style:"Hyderabadi",rec:null,q:"",posts:[],draft:"",share:false,until:0,mood:"Cozy",splash:true,cook:false,fresh:false,fol:new Set([1,3]),like:new Set(),cm:{},modal:null,err:"",pay:{app:"GPay",st:"form"},dark:null};
+let S={user:null,reg:false,by:"email",f:{nm:"",id:"",pw:""},help:{t:"Issue",m:""},rem:true,busy:false,tab:"cook",prem:false,used:0,ing:[],mode:"Easy",types:[],style:"Hyderabadi",rec:null,q:"",posts:[],draft:"",share:false,until:0,mood:"Cozy",splash:true,cook:false,fresh:false,fol:new Set([1,3]),like:new Set(),cm:{},modal:null,err:"",pay:{app:"GPay",st:"form"},dark:null};
 /* PAYMENT SETUP: money goes to this UPI ID (linked to the owner's bank account). Never put account numbers, PINs or secrets in this file. */
-const PAY={upiId:"vaishnavin3755@nyes",payee:"VAISHNAVI N",amount:59,trustUtr:false,verifyUrl:"",api:"http://localhost:3000"};
+const PAY={upiId:"vaishnavin3755@nyes",payee:"VAISHNAVI N",amount:59,trustUtr:false,verifyUrl:"http://localhost:3000/verify",api:"http://localhost:3000",rzp:false};
 const payLink=()=>`upi://pay?pa=${encodeURIComponent(PAY.upiId)}&pn=${encodeURIComponent(PAY.payee)}&am=${PAY.amount}.00&cu=INR&tr=${encodeURIComponent(S.pay.order||"")}&tn=${encodeURIComponent("MoodieFoodie Premium "+(S.pay.order||""))}`;
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const AK="mf2:acc",SK="mf2:sess";
@@ -195,31 +198,25 @@ if(t.includes("Breakfast"))st.push("Serve warm.");
 if(t.some(x=>x=="Lunch"||x=="Dinner"))st.push("Serve hot as a main dish.");
 return{title,mood:S.mood,ing:[...ing],mode:m,types:[...t],style:S.style,time:{Easy:20,Medium:40,Hard:75}[m],steps:st}}
 let LT=null;
-function head(){return`<header>${logo(30)}${wm(22)}<span class="sp"></span><span class="pill">${S.prem?"Unlimited":Math.max(0,5-S.used)+" of 5 free left"}</span><button class="plan ${S.prem?"pr":""}" data-a="${S.prem?"tab":"paywall"}" data-v="me">${S.prem?"PREMIUM":"FREE"}</button></header><div class="sub"><span>Following <b>${S.fol.size}</b> · Cooking <b>${S.used}</b></span><span>${S.prem?"Premium plan":"Free plan"}<button class="snd" data-a="snd" aria-label="Sound on or off" aria-pressed="${Snd.on}">${Snd.on?"🔊":"🔇"}</button></span></div><div class="devbar" role="note">APP UNDER DEVELOPMENT, DO NOT FORGET YOUR PASSWORD!!</div>`}
+function head(){return`<header>${logo(30)}${wm(22)}<span class="sp"></span><span class="pill">${S.prem?"Unlimited":Math.max(0,5-S.used)+" of 5 free left"}</span><button class="plan ${S.prem?"pr":""}" data-a="${S.prem?"tab":"paywall"}" data-v="me">${S.prem?"PREMIUM":"FREE"}</button></header><div class="sub"><span>Following <b>${S.fol.size}</b> · Cooking <b>${S.used}</b></span><span>${S.prem?"Premium plan":"Free plan"}<button class="snd" data-a="snd" aria-label="Sound on or off" aria-pressed="${Snd.on}">${Snd.on?"🔊":"🔇"}</button></span></div><div class="devbar" role="note">DO NOT FORGET YOUR PASSWORD!!</div>`}
 function render(){
 const a=$("#app");
 if(S.splash){a.innerHTML=splashV();return}
-if(!S.user){a.innerHTML=S.otp?otpV():authV();if(S.otp&&$("#otp"))$("#otp").focus();return}
+if(!S.user){a.innerHTML=authV();return}
 const y=($("main")||{}).scrollTop||0,ent=LT!=S.tab;
 const nav=`<nav>${[["cook","🍳","Cook"],["home","📰","Feed"],["people","👥","People"],["me","😋","Me"]].map(([k,i,l])=>`<button data-a="tab" data-v="${k}" class="${S.tab==k?"on":""}"><b>${i}</b>${l}</button>`).join("")}</nav>`;
 a.innerHTML=`${head()}<main class="${ent?"enter":""}">${{home:homeV,cook:cookV,people:peopleV,me:meV}[S.tab]()}</main>${nav}${S.cook?cookingV():""}${S.modal?modalV():""}`;
 if(!ent&&$("main"))$("main").scrollTop=y;LT=S.tab;drawQR()}
-function authV(){const ph=S.by=="phone",v=x=>esc(S.f[x]||"").replace(/`/g,"&#96;");return`<div class="auth">${FL}${logo(84)}<div style="margin:16px 0 6px">${wm(40)}</div><p class="mute">Tell us what is in your kitchen. We will match your mood.</p><p class="devnote" role="note">APP UNDER DEVELOPMENT, DO NOT FORGET YOUR PASSWORD!!</p>
+function authV(){const ph=S.by=="phone",v=x=>esc(S.f[x]||"").replace(/`/g,"&#96;");return`<div class="auth">${FL}${logo(84)}<div style="margin:16px 0 6px">${wm(40)}</div><p class="mute">Tell us what is in your kitchen. We will match your mood.</p><p class="devnote" role="note">DO NOT FORGET YOUR PASSWORD!!</p>
 <div class="tabs"><button type="button" class="chip ${!ph?"on":""}" data-a="by" data-v="email">Email</button><button type="button" class="chip ${ph?"on":""}" data-a="by" data-v="phone">Phone</button></div>
 <form id="authf" class="f card" novalidate>${S.reg?`<input id="nm" name="name" placeholder="Your name" autocomplete="name" value="${v("nm")}">`:""}
 <input id="id" name="username" ${ph?'type="tel" inputmode="numeric" placeholder="10-digit mobile number"':'type="email" placeholder="Email address"'} autocomplete="username" value="${v("id")}">
 <input id="pw" name="password" type="password" placeholder="Password (min 6 characters)" autocomplete="${S.reg?"new-password":"current-password"}" value="${v("pw")}">
 <label class="rm"><input type="checkbox" id="rem" ${S.rem?"checked":""}> Keep me logged in on this device</label>
 ${STORE_OK?"":`<div class="err" role="alert">Your browser is blocking site storage (private mode?), so accounts cannot be saved. Turn that off and reload.</div>`}
-${S.reg&&S.srv===false?`<div class="err" role="alert">The verification server is not running. Start it (double-click start.bat, or run <b>npm start</b>) and open <b>http://localhost:3000</b>.</div>`:""}
 <div class="err" role="alert">${S.err}</div>
-<button class="btn" type="submit" ${S.busy?"disabled":""}>${S.busy?(S.reg?"Sending code…":"Please wait…"):S.reg?"Create account":"Log in"}</button></form>
-<p class="mute">${S.reg?"Already cooking with us?":"New here?"} <button type="button" data-a="reg" style="color:var(--pink);font-weight:700;text-decoration:underline">${S.reg?"Log in":"Register"}</button></p></div>`}
-function otpV(){const o=S.otp,ph=o.by=="phone",s=Math.max(0,Math.ceil((o.resendAt-Date.now())/1000)),u='style="color:var(--pink);font-weight:700;text-decoration:underline"';
-return`<div class="auth">${FL}${logo(72)}<h2 style="margin:14px 0 6px">Verify your ${ph?"number":"email"}</h2><p class="mute">We sent a 6-digit code to <b>${o.disp}</b>. It expires in 5 minutes.</p>${o.dev?`<p class="devnote" role="note">DEV MODE: no email/SMS provider is set up, so the code was printed in the server console.</p>`:""}
-<form id="otpf" class="f card" autocomplete="off"><input id="otp" class="otp" name="otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="······" aria-label="6-digit verification code" value="${esc(S.f.otp||"")}">
-<div class="err" role="alert">${S.err}</div><button class="btn" type="submit" ${S.busy?"disabled":""}>${S.busy?"Verifying…":"Verify and create account"}</button></form>
-<p class="mute"><button type="button" id="rs" data-a="resend" ${u} ${s?"disabled":""}>${s?"Resend in "+s+"s":"Resend code"}</button> · <button type="button" data-a="chg" ${u}>Change ${ph?"number":"email"}</button></p></div>`}
+<button class="btn" type="submit" ${S.busy?"disabled":""}>${S.busy?"Please wait…":S.reg?"Create account":"Log in"}</button></form>
+<p class="mute">${S.reg?"Already cooking with us?":"New here?"} <button type="button" data-a="reg" style="color:var(--pink);font-weight:700;text-decoration:underline">${S.reg?"Log in":"Register"}</button></p><p class="mute" style="font-size:13px">Need help? Email us at <a href="mailto:studentfuel19@gmail.com" style="color:var(--pink);font-weight:700">studentfuel19@gmail.com</a></p><p class="supnote" style="text-align:center">Please give your feedback or let us know the issue to rectify.</p></div>`}
 function homeV(){const ps=PEOPLE.filter(p=>S.fol.has(p.id));
 const hero=`<div class="hero"><div class="row">${logo(44)}<div><h2 style="font-size:24px">Hey ${S.user.name}!</h2><div class="mute">${S.prem?"Premium: unlimited recipes":`${Math.max(0,5-S.used)} of 5 free recipes left`}</div></div></div></div>`;
 const ban=S.prem?"":`<div class="banner"><span style="font-size:24px">👑</span><div class="sp"><b>Go Premium for ₹59</b><div class="mute">Unlimited recipes + nutrition chart</div></div><button class="btn sm" data-a="paywall">Upgrade</button></div>`;
@@ -250,8 +247,19 @@ function plist(){const q=S.q.trim().toLowerCase().replace(/^@/,""),r=PEOPLE.filt
 return r.length?r.map(prow).join(""):`<div class="card ok"><h3>No cook found</h3><p class="mute">Check the spelling or try their username. You can also invite them to MoodieFoodie.</p><button class="btn sm" data-a="invite">Invite a friend</button></div>`}
 function peopleV(){return`<h2 class="hd" style="margin-bottom:12px">Find cooks</h2><input id="ps" type="search" aria-label="Search cooks" placeholder="Search by name or @username" value="${S.q.replace(/"/g,"&quot;")}" autocomplete="off"><div class="mute" style="margin:-2px 0 12px">${S.q?"Search results":"Suggested for you"}</div><div id="plist">${plist()}</div>`}
 function meV(){return`<div class="card ok">${logo(72)}<h2>${S.user.name}</h2><div class="mute">${S.user.id}</div><p><b>${S.prem?"👑 Premium member"+(S.until?" until "+new Date(S.until).toLocaleDateString("en-IN"):""):"Free plan"}</b><br><span class="mute">${S.fol.size} following · ${S.used} recipes cooked up</span></p>
-${S.prem?"":S.pend?`<p class="mute">Payment submitted (UTR ${S.pend.utr}). Premium activates once it is confirmed.</p>`:`<button class="btn" data-a="paywall">Go Premium for ₹59</button>`}${S.prem?"":`<p class="mute" style="font-size:12px;font-weight:700;margin:10px 0 0">AFTER PAYMENT COPY THE UTR NUMBER FOR FUTURE USE</p>`}<button class="btn sec" style="margin-top:10px" data-a="out">Log out</button></div>`}
-function modalV(){if(S.modal=="pay")return payV();
+${S.prem?"":S.pend?`<p class="mute">Payment submitted (UTR ${S.pend.utr}). Premium activates once it is confirmed.</p>`:`<button class="btn" data-a="paywall">Go Premium for ₹59</button>`}${S.prem?"":`<p class="mute" style="font-size:12px;font-weight:700;margin:10px 0 0">AFTER PAYMENT COPY THE UTR NUMBER FOR FUTURE USE</p>`}<button class="btn sec" style="margin-top:10px" data-a="help">💬 Customer support</button><p class="supnote">Please give your feedback or let us know the issue to rectify.</p><button class="btn sec" style="margin-top:10px" data-a="out">Log out</button></div>`}
+const SUP="studentfuel19@gmail.com";
+function helpLinks(){const h=S.help,body=h.m.trim()+"\n\n--\nAccount: "+(S.user?S.user.id:"")+"\nName: "+(S.user?S.user.name:"")+"\nPlan: "+(S.prem?"Premium":"Free"),sub="MoodieFoodie support: "+h.t;
+return{gmail:"https://mail.google.com/mail/?view=cm&fs=1&to="+SUP+"&su="+encodeURIComponent(sub)+"&body="+encodeURIComponent(body),mailto:"mailto:"+SUP+"?subject="+encodeURIComponent(sub)+"&body="+encodeURIComponent(body)}}
+function helpV(){const h=S.help;return`<div class="ov" data-a="close"><div class="sheet" data-stop role="dialog" aria-label="Customer support"><div style="text-align:center">${logo(56)}<h2 style="font-size:26px;margin-top:6px">Customer support</h2></div>
+<p class="supnote" style="text-align:center">Please give your feedback or let us know the issue to rectify.</p>
+<label class="l" for="ht">What is this about?</label><select id="ht" class="sup" data-chg="ht">${["Issue","Feedback","Payment problem","Login problem","Other"].map(x=>`<option ${h.t==x?"selected":""}>${x}</option>`).join("")}</select>
+<label class="l" for="hm">Your message</label><textarea id="hm" class="sup" placeholder="Describe the issue or share your feedback…" maxlength="1500">${esc(h.m)}</textarea>
+<div class="err" role="alert">${S.err}</div>
+<button class="btn" data-a="hgmail">Send via Gmail</button><button class="btn sec" style="margin-top:8px" data-a="hmail">Open in my email app</button>
+<p class="mute" style="text-align:center;font-size:13px;margin:10px 0 0">Or write to us directly at <b>${SUP}</b> <button class="mute" style="text-decoration:underline;font-weight:700" data-a="hcopy">Copy</button></p>
+<button class="mute" style="display:block;margin:10px auto 0" data-a="close">Close</button></div></div>`}
+function modalV(){if(S.modal=="help")return helpV();if(S.modal=="pay")return payV();
 return`<div class="ov" data-a="close"><div class="sheet" data-stop role="dialog" aria-label="Premium"><div style="text-align:center">${logo(64)}<h2 style="font-size:28px;margin-top:6px">${S.modal=="limit"?"You have used your 5 free recipes":"Cook without limits"}</h2><div class="mute">Upgrade to MoodieFoodie Premium</div><div class="price">₹59<span class="mute" style="font-size:15px"> / month</span></div></div>
 ${[["♾️","Unlimited recipe generations"],["📊","Nutrition chart for every recipe"],["👥","Keep following and chatting with cooks"],["⚡","Priority for new styles and features"]].map(([i,t])=>`<div class="perk"><i>${i}</i><div><b>${t}</b></div></div>`).join("")}
 <button class="btn cta" style="margin-top:14px;font-size:18px;padding:15px" data-a="topay">Get Premium for ₹59</button><p class="mute" style="font-size:12px;font-weight:700;text-align:center;margin:10px 0 0">AFTER PAYMENT COPY THE UTR NUMBER FOR FUTURE USE</p>
@@ -269,18 +277,16 @@ const shell=b=>`<div class="ov" data-a="close"><div class="sheet" role="dialog" 
 if(P.st=="done")return shell(`<div class="ok"><div style="font-size:54px">🎉</div><h2>You are Premium!</h2><p class="mute">Unlimited recipes and nutrition charts are now unlocked.</p><button class="btn" data-a="close">Start cooking</button></div>`);
 if(P.st=="pending")return shell(`<div class="ok"><div style="font-size:54px">⏳</div><h2>Payment submitted</h2><p class="mute">Premium will switch on as soon as we confirm your payment of ₹${PAY.amount}.</p><button class="btn" data-a="close">Okay</button></div>`);
 const sum=`<h2 style="font-size:26px">Pay with UPI</h2><div class="card row" style="margin-top:10px"><div class="sp"><b>MoodieFoodie Premium</b><div class="mute">30 days · paid to ${PAY.upiId?PAY.payee+" · "+PAY.upiId:"MoodieFoodie"}</div></div><b style="font-size:20px">₹${PAY.amount}</b></div>`;
-if(PAY.api)return shell(`${sum}<p class="mute">Pay securely with UPI, card or net banking. Premium unlocks automatically once the payment is confirmed.</p><div class="err" role="alert">${S.err}</div><button class="btn cta" data-a="rzp">${P.busy?"Opening payment...":"Pay ₹"+PAY.amount}</button>`);
+if(PAY.rzp)return shell(`${sum}<p class="mute">Pay securely with UPI, card or net banking. Premium unlocks automatically once the payment is confirmed.</p><div class="err" role="alert">${S.err}</div><button class="btn cta" data-a="rzp">${P.busy?"Opening payment...":"Pay ₹"+PAY.amount}</button>`);
 if(live&&P.st=="confirm")return shell(`${sum}<p>Complete the payment in your UPI app. Then enter the 12-digit UTR (reference number) shown there.</p><input id="utr" inputmode="numeric" maxlength="12" placeholder="12-digit UTR number" autocomplete="off"><div class="err" role="alert">${S.err}</div><button class="btn" data-a="utr">${P.busy?"Verifying...":"Submit payment reference"}</button>`);
 if(live)return shell(`${sum}<div class="ok" style="padding:0"><div id="qr" class="qr" aria-label="UPI QR code"></div><p class="mute" style="margin:6px 0 10px">Scan with any UPI app, or tap the button below on your phone.</p></div><a class="btn" data-a="payopen" href="${payLink()}" target="_top">Pay ₹${PAY.amount} with UPI app</a><div class="row" style="margin-top:10px"><button class="btn sec sm sp" data-a="copyupi">Copy UPI ID</button><button class="btn sec sm sp" data-a="paid">I have paid</button></div>`);
 return shell(`${sum}<label class="l">Choose your UPI app</label>${apps.map(x=>`<button class="chip ${P.app==x?"on":""}" data-a="papp" data-v="${x}">${x}</button>`).join("")}<label class="l" for="upi">Your UPI ID</label><input id="upi" placeholder="name@okhdfcbank" autocapitalize="off" autocomplete="off"><div class="err" role="alert">${S.err}</div><button class="btn" data-a="pay" ${P.st=="wait"?"disabled":""}>${P.st=="wait"?"Waiting for approval in "+P.app+"…":"Pay ₹"+PAY.amount}</button><p class="mute" style="text-align:center;margin-bottom:0">Demo mode: no real money is charged. Add your UPI ID in the PAY setup to take real payments.</p>`)}
 function upd(f){f();render()}
-function grab(){["nm","id","pw","otp"].forEach(k=>{const e=$("#"+k);if(e&&e.closest("form"))S.f[k]=e.value})}
-async function checkSrv(){const c=new AbortController(),t=setTimeout(()=>c.abort(),3000);let ok=false;try{const r=await fetch(PAY.api+"/otp/status",{signal:c.signal});ok=r.ok&&!!(await r.json()).ok}catch(e){}clearTimeout(t);if(S.srv!==ok){grab();S.srv=ok;if(!S.user)render()}}
+function grab(){["nm","id","pw"].forEach(k=>{const e=$("#"+k);if(e&&e.closest("form"))S.f[k]=e.value})}
 function authErr(m,raw){S.err=raw?esc(m):m;S.busy=false;render()}
-async function api(path,body){const r=await fetch(PAY.api+path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});let d={};try{d=await r.json()}catch(e){}return{http:r.status,...d}}
-function enter(key){const pw=S.f.pw,id=S.f.id;loadAcct(key);S.tab="cook";S.rec=null;S.ing=[];S.types=[];S.q="";LT=null;S.modal=S.prem?null:"promo";S.busy=false;S.otp=null;S.err="";setSess(key,S.rem);save();
-try{if(S.rem&&pw&&window.PasswordCredential)navigator.credentials.store(new PasswordCredential({id,password:pw,name:S.user.name}))}catch(e){}
-S.f.pw="";S.f.otp="";render()}
+function enter(key){const pw=S.f.pw,id=S.f.id;loadAcct(key);S.tab="cook";S.rec=null;S.ing=[];S.types=[];S.q="";LT=null;S.modal=S.prem?null:"promo";S.busy=false;S.err="";setSess(key,S.rem);save();
+try{if(S.rem&&pw&&window.PasswordCredential)navigator.credentials.store(new PasswordCredential({id,password:pw,name:S.user.name})).catch(()=>{})}catch(e){}
+S.f.pw="";render();ping()}
 async function doAuth(){if(S.busy)return;grab();S.rem=!!($("#rem")||{}).checked;
 const ph=S.by=="phone",nm=S.reg?esc(S.f.nm.trim()):"";let id=S.f.id.trim();const pw=S.f.pw;
 if(ph)id=id.replace(/[\s\-()]/g,"").replace(/^(\+?91|0)(?=\d{10}$)/,"");
@@ -294,25 +300,10 @@ if(!S.reg){if(!a)return authErr("No account found. Please register first.");
 if(a.h!==h){if(a.h!==shaOld(pw))return authErr("Wrong password. Please try again.");a.h=h;putAcct(a)}
 return enter(key)}
 if(a)return authErr("This account already exists. Please log in.");
-S.busy=true;S.err="";render();
-try{const d=await api("/otp/send",{by:S.by,id});
-if(!d.ok){return authErr(d.error||"Could not send the verification code.",1)}
-S.otp={key,disp,nm,h,by:S.by,id,resendAt:Date.now()+(d.resendIn||30)*1000,dev:!!d.dev};S.f.otp="";S.busy=false;S.err="";Snd.pop();render()}
-catch(e){authErr("Cannot reach the verification server. Start it with: npm start, then open http://localhost:3000")}}
-async function doResend(){const o=S.otp;if(!o||S.busy||Date.now()<o.resendAt)return;S.busy=true;S.err="";render();
-try{const d=await api("/otp/send",{by:o.by,id:o.id});S.busy=false;if(!d.ok){if(d.resendIn)o.resendAt=Date.now()+d.resendIn*1000;return authErr(d.error||"Could not resend the code.",1)}
-o.resendAt=Date.now()+(d.resendIn||30)*1000;o.dev=!!d.dev;S.f.otp="";S.err="";render();tip("New code sent")}catch(e){authErr("Cannot reach the verification server.")}}
-async function doVerify(){const o=S.otp;if(!o||S.busy)return;grab();const c=(S.f.otp||"").trim();if(!/^\d{6}$/.test(c))return authErr("Enter the 6-digit code.");
-S.busy=true;S.err="";render();
-try{const d=await api("/otp/verify",{by:o.by,id:o.id,code:c});
-if(!d.verified){S.busy=false;S.f.otp="";S.err=esc(d.error||"Incorrect code.");return render()}
-if(accts()[o.key]){return authErr("This account already exists. Please log in.")}
-putAcct({id:o.key,name:o.nm,disp:o.disp,h:o.h,prem:false,used:0,fol:[1,3],verified:true});Snd.done();enter(o.key)}
-catch(e){authErr("Cannot reach the verification server.")}}
-checkSrv();setInterval(()=>{if(!S.user&&S.reg&&!S.otp&&!S.busy)checkSrv()},5000);
-document.addEventListener("submit",e=>{e.preventDefault();const f=e.target.getAttribute("id");if(f=="authf")doAuth();else if(f=="otpf")doVerify()});
-document.addEventListener("change",e=>{if(e.target.id=="rem")S.rem=e.target.checked});
-setInterval(()=>{const b=$("#rs");if(!b||!S.otp)return;const s=Math.ceil((S.otp.resendAt-Date.now())/1000);b.disabled=s>0;b.textContent=s>0?"Resend in "+s+"s":"Resend code"},500);
+putAcct({id:key,name:nm,disp,h,prem:false,used:0,fol:[1,3]});Snd.done();enter(key)}
+document.addEventListener("submit",e=>{e.preventDefault();const f=e.target.getAttribute("id");if(f=="authf")doAuth()});
+document.addEventListener("change",e=>{if(e.target.id=="rem")S.rem=e.target.checked;if(e.target.id=="ht")S.help.t=e.target.value});
+
 document.addEventListener("click",e=>{
 const el=e.target.closest("[data-a]");if(!el)return;
 if(el.classList.contains("ov")&&e.target!==el)return;
@@ -320,7 +311,7 @@ Snd.unlock();const a=el.dataset.a,v=el.dataset.v;
 if(a=="snd"){Snd.toggle();syncSnd();return}
 grab();S.err="";S.fresh=false;
 const A={
-by:()=>{S.by=v;S.f.id=""},reg:()=>{S.reg=!S.reg;S.f.pw="";if(S.reg)checkSrv()},resend:()=>{doResend()},chg:()=>{S.otp=null;S.busy=false;S.f.otp=""},
+by:()=>{S.by=v;S.f.id=""},reg:()=>{S.reg=!S.reg;S.f.pw="";},
 tab:()=>{S.tab=v;S.rec=S.tab=="cook"?S.rec:S.rec},
 like:()=>S.like.has(+v)?S.like.delete(+v):S.like.add(+v),
 comment:()=>{const t=$("#c"+v).value.trim();if(t)(S.cm[v]=S.cm[v]||[]).push(t)},
@@ -339,7 +330,10 @@ gen:()=>{if(!S.ing.length)return S.err="Add at least one ingredient.";
 if(!S.prem&&S.used>=5)return S.modal="limit";
 if(S.cook)return;S.cook=true;Snd.cook();setTimeout(()=>{S.cook=false;Snd.stop();S.rec=gen();S.used++;S.fresh=true;save();render();finish()},reduce()?300:2600)},
 paywall:()=>S.modal="promo",topay:()=>{S.modal="pay";S.pay.st="form";S.pay.order="MF"+Date.now().toString(36).toUpperCase()+Math.random().toString(36).slice(2,6).toUpperCase();S.pay.t0=Date.now();S.pay.busy=false},
-close:()=>S.modal=null,papp:()=>S.pay.app=v,payopen:()=>{S.pay.st="confirm"},utr:()=>{if(S.pay.busy)return;const u=$("#utr").value.trim();if(!/^\d{12}$/.test(u))return S.err="Enter the 12-digit UTR from your UPI app.";if(!S.pay.order||!S.pay.t0)return S.err="Payment session expired. Please start the payment again.";let us=[];try{us=JSON.parse(localStorage.getItem("mf2:utr")||"[]")}catch(e){}if(us.includes(u))return S.err="This reference number was already used.";
+close:()=>S.modal=null,help:()=>{S.modal="help"},
+hgmail:()=>{if(S.help.m.trim().length<10){S.err="Please describe your issue or feedback (at least 10 characters).";return}window.open(helpLinks().gmail,"_blank","noopener");tip("Gmail opened. Press Send there to deliver it.")},
+hmail:()=>{if(S.help.m.trim().length<10){S.err="Please describe your issue or feedback (at least 10 characters).";return}location.href=helpLinks().mailto},
+hcopy:()=>{try{navigator.clipboard.writeText(SUP);tip("Email address copied")}catch(e){tip(SUP)}},papp:()=>S.pay.app=v,payopen:()=>{S.pay.st="confirm"},utr:()=>{if(S.pay.busy)return;const u=$("#utr").value.trim();if(!/^\d{12}$/.test(u))return S.err="Enter the 12-digit UTR from your UPI app.";if(!S.pay.order||!S.pay.t0)return S.err="Payment session expired. Please start the payment again.";let us=[];try{us=JSON.parse(localStorage.getItem("mf2:utr")||"[]")}catch(e){}if(us.includes(u))return S.err="This reference number was already used.";
 S.pay.busy=true;S.err="Verifying your payment...";
 verifyUtr(u).then(r=>{S.pay.busy=false;S.err="";
 if(r.status=="ok"){us.push(u);try{localStorage.setItem("mf2:utr",JSON.stringify(us))}catch(e){}S.pend=null;S.prem=true;S.until=r.until||Date.now()+30*864e5;S.pay.st="done";save();render();setTimeout(burst,60)}
@@ -347,17 +341,26 @@ else if(r.status=="pending"){us.push(u);try{localStorage.setItem("mf2:utr",JSON.
 else{S.err=r.msg||"We could not verify this payment.";render()}})},
 pay:()=>{const u=$("#upi").value.trim();if(!/^[\w.\-]{2,}@[a-zA-Z]{2,}$/.test(u))return S.err="Enter a valid UPI ID, like name@okhdfcbank.";
 S.pay.st="wait";setTimeout(()=>{S.prem=true;S.until=Date.now()+30*864e5;S.pay.st="done";save();render();burst()},1800)},
-out:()=>{S.draft="";S.share=false;clrSess();S.f.pw="";S.f.otp="";S.otp=null;Snd.stop();S.user=null;S.modal=null;S.rec=null;S.ing=[];S.types=[];S.q=""}};
+out:()=>{S.draft="";S.share=false;clrSess();S.f.pw="";Snd.stop();S.user=null;S.modal=null;S.rec=null;S.ing=[];S.types=[];S.q="";ping()}};
 if(A[a]){const r=A[a]();if(a=="gen"||a=="addi"||a=="qi"||a=="deli"||true)render();
 if(a=="addi")$("#ing")&&$("#ing").focus();
 }});
-document.addEventListener("input",e=>{if(e.target.id=="otp"){e.target.value=e.target.value.replace(/\D/g,"").slice(0,6);S.f.otp=e.target.value;if(e.target.value.length==6)doVerify()}if(e.target.id=="pt")S.draft=e.target.value;if(e.target.id=="ps"){S.q=e.target.value;const l=$("#plist");if(l)l.innerHTML=plist()}});
+document.addEventListener("input",e=>{if(e.target.id=="hm")S.help.m=e.target.value;if(e.target.id=="pt")S.draft=e.target.value;if(e.target.id=="ps"){S.q=e.target.value;const l=$("#plist");if(l)l.innerHTML=plist()}});
 document.addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target.id=="ing"){e.preventDefault();const c=cap(e.target.value.replace(/[<>"&'`]/g,"").trim());if(c&&!S.ing.includes(c))S.ing.push(c);render();$("#ing").focus()}});
 /* Poll the server: activate Premium once the admin approves the pending payment */
-async function checkPay(){if(!PAY.verifyUrl||!S.user||S.prem||!S.pend)return;
+async function checkPay(){if(!PAY.verifyUrl||!S.user||S.prem)return;
 try{const d=await(await fetch(PAY.verifyUrl.replace(/\/verify$/,"/status")+"?user="+encodeURIComponent(S.user.key))).json();
 if(d.status=="approved"){S.prem=true;S.until=d.until||Date.now()+30*864e5;S.pend=null;save();render();setTimeout(burst,60);tip("Payment confirmed. You are Premium!")}
-else if(d.status=="rejected"){S.pend=null;save();render();tip("Payment could not be confirmed. Please try again.")}}catch(e){}}
+else if(d.status=="rejected"&&S.pend){S.pend=null;save();render();tip("Payment could not be confirmed. Please try again.")}}catch(e){}}
 setInterval(checkPay,15000);setTimeout(checkPay,1500);
+/* Usage reporting for the admin page: anonymous device id + heartbeat. Also receives Premium approvals/revocations. */
+const DEV=(()=>{try{let d=localStorage.getItem("mf2:dev");if(!d){d=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,12));localStorage.setItem("mf2:dev",d)}return d}catch(e){return"tmp"+Math.random().toString(36).slice(2,12)}})();
+const standalone=()=>{try{return matchMedia("(display-mode: standalone)").matches||navigator.standalone===true}catch(e){return false}};
+async function ping(inst){try{const r=await fetch(PAY.api+"/track/ping",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({dev:DEV,standalone:standalone(),installed:!!inst,user:S.user?{key:S.user.key,name:S.user.name,disp:S.user.id}:null})});const d=await r.json(),b=d.sub;if(!b||!S.user)return;
+if(b.status=="approved"&&!S.prem){S.prem=true;S.until=b.until||Date.now()+30*864e5;S.pend=null;save();render();setTimeout(burst,60);tip("Payment confirmed. You are Premium!")}
+else if(b.status=="revoked"&&S.prem){S.prem=false;S.until=0;save();render()}}catch(e){}}
+window.addEventListener("appinstalled",()=>ping(true));
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState=="visible")ping()});
+setInterval(()=>{if(document.visibilityState=="visible")ping()},30000);setTimeout(ping,800);
 render();setTimeout(()=>{S.splash=false;render()},reduce()?300:2300);
 </script></body></html>
