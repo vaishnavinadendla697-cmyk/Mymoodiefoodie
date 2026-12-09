@@ -119,7 +119,11 @@ const DISH={Healthy:"Light Bowl",Breakfast:"Morning Plate",Lunch:"Lunch Special"
 const SUG=["Onion","Tomato","Potato","Paneer","Rice","Egg","Chicken","Spinach","Capsicum","Curd"];
 let S={user:null,reg:false,by:"email",f:{nm:"",id:"",pw:""},help:{t:"Issue",m:""},rem:true,busy:false,tab:"cook",prem:false,used:0,ing:[],mode:"Easy",types:[],style:"Hyderabadi",rec:null,q:"",posts:[],draft:"",share:false,until:0,mood:"Cozy",splash:true,cook:false,fresh:false,fol:new Set([1,3]),like:new Set(),cm:{},modal:null,err:"",pay:{app:"GPay",st:"form"},dark:null};
 /* PAYMENT SETUP: money goes to this UPI ID (linked to the owner's bank account). Never put account numbers, PINs or secrets in this file. */
-const PAY={upiId:"vaishnavin3755@nyes",payee:"VAISHNAVI N",amount:59,trustUtr:false,verifyUrl:"http://localhost:3000/verify",api:"http://localhost:3000",rzp:false};
+/* SERVER ADDRESS: when this page is opened from the server (https://your-site/), it talks to that same server automatically.
+   Only if you host this page somewhere else, put the server address here, e.g. "https://moodiefoodie.onrender.com" */
+const SERVER_URL="";
+const API_BASE=(SERVER_URL||(/^https?:/.test(location.protocol)?location.origin:"http://localhost:3000")).replace(/\/$/,"");
+const PAY={upiId:"vaishnavin3755@nyes",payee:"VAISHNAVI N",amount:59,trustUtr:false,verifyUrl:API_BASE+"/verify",api:API_BASE,rzp:false};
 const payLink=()=>`upi://pay?pa=${encodeURIComponent(PAY.upiId)}&pn=${encodeURIComponent(PAY.payee)}&am=${PAY.amount}.00&cu=INR&tr=${encodeURIComponent(S.pay.order||"")}&tn=${encodeURIComponent("MoodieFoodie Premium "+(S.pay.order||""))}`;
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const AK="mf2:acc",SK="mf2:sess";
