@@ -79,10 +79,8 @@
         const n = el("span"); n.append(el("span", "dot" + (u.online ? " on" : "")), document.createTextNode(dec(u.name) || "-")); cell(tr, n);
         cell(tr, dec(u.id) || u.key); cell(tr, when(u.joined)); cell(tr, u.online ? "online now" : ago(u.lastSeen, now)); cell(tr, u.devices);
         const p = cell(tr, tag(prem ? "Premium" : "Free", prem ? "ok" : "mute")); if (prem) p.append(el("div", "mute", "until " + when(u.premiumUntil)));
-        if (u.resetPending) p.append(el("div", "mute", "password reset pending"));
         const a = el("div", "act"), g = el("button", "btn sm", prem ? "Extend" : "Grant Premium"); g.onclick = () => grantUser(u); a.append(g);
         if (prem) { const r = el("button", "btn sec sm", "Revoke"); r.onclick = () => revoke(u); a.append(r); }
-        const rp = el("button", "btn sec sm", "Reset password"); rp.onclick = () => resetPw(u); a.append(rp);
         cell(tr, a); tb.append(tr);
       });
     }
